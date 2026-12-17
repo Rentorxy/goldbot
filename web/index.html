@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoldBot – algoritmické obchodovanie zlata (DEMO)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">Au</span><div><b>GoldBot</b><small>algoritmické obchodovanie zlata</small></div></div>
+  <nav id="tabs">
+    <button data-tab="overview" class="active">Prehľad</button>
+    <button data-tab="backtest">Backtest</button>
+    <button data-tab="paper">Demo trading</button>
+    <button data-tab="claude">Claude AI</button>
+  </nav>
+  <div class="hdr-right">
+    <select id="symbol"></select>
+    <select id="interval"></select>
+    <span class="badge demo">DEMO – bez skutočných peňazí</span>
+  </div>
+</header>
+
+<main>
+<!-- ============ PREHĽAD ============ -->
+<section id="overview" class="tab active">
+  <div class="grid kpis" id="ovKpis"></div>
+  <div class="card"><div class="card-h"><h3>Cena zlata</h3><span id="ovSource" class="muted"></span></div><div id="priceChart" class="chart tall"></div></div>
+  <div class="grid two">
+    <div class="card"><div class="card-h"><h3>Aktuálne signály stratégií</h3></div><div id="signals"></div></div>
+    <div class="card"><div class="card-h"><h3>Porovnanie stratégií (celá história)</h3><button id="btnCompare" class="ghost sm">Prepočítať</button></div>
+      <div id="compareChart" class="chart"></div><div id="compareTable"></div></div>
+  </div>
+</section>
+
+<!-- ============ BACKTEST ============ -->
+<section id="backtest" class="tab">
+  <div class="layout">
+    <aside class="card side">
+      <h3>Nastavenie backtestu</h3>
+      <label>Stratégia<select id="btStrategy"></select></label>
+      <p id="btDesc" class="muted small"></p>
+      <div id="btParams"></div>
+      <div class="row2">
+        <label>Od<input type="date" id="btStart"></label>
+        <label>Do<input type="date" id="btEnd"></label>
+      </div>
+      <div class="row2">
+        <label>Kapitál (USD)<input type="number" id="btCapital" value="10000"></label>
+        <label>Max. páka<input type="number" id="btLev" value="1" step="0.5" min="0.5"></label>
+      </div>
+      <div class="row2">
+        <label>Poplatok (bp)<input type="number" id="btComm" value="1" step="0.5"></label>
+        <label>Sklz (bp)<input type="number" id="btSlip" value="2" step="0.5"></label>
+      </div>
+      <label>Cieľová volatilita (% ročne, 0 = vyp.)<input type="number" id="btVol" value="0" step="1"></label>
+      <label class="check"><input type="checkbox" id="btLong"> Iba long pozície</label>
+      <div class="btns">
+        <button id="btRun" class="primary">Spustiť backtest</button>
+        <button id="btWf" class="ghost">Walk-forward</button>
+      </div>
+      <p class="muted small">Walk-forward: parametre sa optimalizujú na minulom okne a testujú na nasledujúcom – realistickejší odhad bez preučenia.</p>
+    </aside>
+    <div class="content">
+      <div class="grid kpis" id="btKpis"></div>
+      <div class="card"><div class="card-h"><h3 id="btTitle">Krivka kapitálu</h3><span class="legend"><i class="l1"></i>Stratégia <i class="l2"></i>Buy &amp; hold</span></div>
+        <div id="equityChart" class="chart"></div><div id="ddChart" class="chart short"></div></div>
+      <div class="grid two">
+        <div class="card"><div class="card-h"><h3>Obchody</h3><span id="btTradesCount" class="muted"></span></div><div class="scroll" id="btTrades"></div></div>
+        <div class="card"><div class="card-h"><h3>Claude: zhodnotenie</h3><button id="btAnalyze" class="ghost sm">Analyzovať</button></div><div id="btAi" class="ai muted">Spustite backtest a kliknite na „Analyzovať“.</div></div>
+      </div>
+      <div class="card" id="wfCard" hidden><div class="card-h"><h3>Walk-forward okná</h3></div><div class="scroll" id="wfTable"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAPER ============ -->
+<section id="paper" class="tab">
+  <div class="layout">
+    <aside class="card side">
+      <h3>Demo účet</h3>
+      <div class="status-line"><span id="ppDot" class="dot"></span><span id="ppState">Zastavený</span></div>
+      <label>Kde obchodovať<select id="ppBroker"></select></label>
+      <div id="brokerBox" class="broker-box" hidden>
+        <div class="btns"><button id="brTest" class="ghost sm">Otestovať pripojenie</button><button id="brFind" class="ghost sm">Nájsť ticker zlata</button><button id="brClose" class="danger sm">Zavrieť pozície</button></div>
+        <div id="brInfo" class="small muted">Prihlasovacie údaje sa zadávajú do súboru <code>.env</code> (pozri README). Bot sa pripojí iba k DEMO účtu, reálny účet odmietne.</div>
+      </div>
+      <label>Stratégia<select id="ppStrategy"></select></label>
+      <div class="row2">
+        <label>Režim<select id="ppMode"><option value="live">Live (Yahoo dáta)</option><option value="replay">Replay histórie</option></select></label>
+        <label>Kontrola každých (s)<input type="number" id="ppPoll" value="60" min="10"></label>
+      </div>
+      <div class="row2">
+        <label>Kapitál (USD)<input type="number" id="ppCapital" value="10000"></label>
+        <label>Max. páka<input type="number" id="ppLev" value="1" step="0.5"></label>
+      </div>
+      <label>Cieľová volatilita (% ročne, 0 = vyp.)<input type="number" id="ppVol" value="0"></label>
+      <label class="check"><input type="checkbox" id="ppLong"> Iba long pozície</label>
+      <div class="btns">
+        <button id="ppSave" class="ghost">Uložiť nastavenia</button>
+        <button id="ppStart" class="primary">Spustiť</button>
+        <button id="ppStop" class="danger">Zastaviť</button>
+      </div>
+      <div class="btns"><button id="ppStep" class="ghost sm">Jeden krok</button><button id="ppReset" class="ghost sm">Reset účtu</button></div>
+      <p class="muted small">Všetky obchody sú simulované na lokálnom demo účte. Stratégia „Claude AI“ sa pýta Clauda najviac raz za 15 minút.</p>
+    </aside>
+    <div class="content">
+      <div class="grid kpis" id="ppKpis"></div>
+      <div class="card"><div class="card-h"><h3>Vývoj demo účtu</h3><span id="ppSignal" class="muted"></span></div><div id="ppChart" class="chart"></div></div>
+      <div class="grid two">
+        <div class="card"><div class="card-h"><h3>Obchody</h3></div><div class="scroll" id="ppTrades"></div></div>
+        <div class="card"><div class="card-h"><h3>Denník bota</h3></div><div class="scroll log" id="ppLog"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLAUDE ============ -->
+<section id="claude" class="tab">
+  <div class="layout">
+    <aside class="card side">
+      <h3>Claude AI</h3>
+      <div id="clStatus" class="muted small"></div>
+      <label class="check"><input type="checkbox" id="clCtx" checked> Poslať kontext (trh, backtest, demo účet)</label>
+      <button id="clSignal" class="primary">Získať AI signál teraz</button>
+      <div id="clSignalOut" class="ai small"></div>
+      <h4>Rýchle otázky</h4>
+      <div class="chips">
+        <button class="chip">Aký je aktuálny trend zlata a čo naznačujú signály stratégií?</button>
+        <button class="chip">Ktorá stratégia sa hodí na súčasný trhový režim a prečo?</button>
+        <button class="chip">Navrhni pravidlá riadenia rizika pre tohto bota.</button>
+        <button class="chip">Vysvetli rozdiel medzi trend-following a mean reversion na zlate.</button>
+      </div>
+    </aside>
+    <div class="content">
+      <div class="card chat">
+        <div id="chatLog" class="chat-log"><div class="msg assistant">Ahoj! Som Claude. Pomôžem s analýzou zlata, stratégií a výsledkov backtestov. Na čo sa chceš opýtať?</div></div>
+        <form id="chatForm"><textarea id="chatInput" rows="2" placeholder="Napíš otázku… (Enter = odoslať)"></textarea><button class="primary">Odoslať</button></form>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
