@@ -3,18 +3,21 @@
 Bot na backtesting a **simulované (paper) obchodovanie** zlata s webovým rozhraním a prepojením na Claude AI.
 Nikdy neobchoduje so skutočnými peniazmi – všetky obchody prebiehajú na lokálnom demo účte.
 
-## Spustenie
+## Spustenie (Windows) – jeden súbor
 
-Potrebujete Python 3.10+.
+1. Na GitHube kliknite **Code → Download ZIP** a ZIP rozbaľte (napr. na Plochu).
+2. Dvojklik na **`Spustit GoldBot.bat`**.
 
-```bash
-./run.sh          # macOS / Linux
-run.bat           # Windows
-```
+Súbor sám nájde alebo nainštaluje Python 3.12, pri prvom spustení nainštaluje knižnice (1–3 min),
+spustí bota a otvorí prehliadač na **http://127.0.0.1:8000**. Ďalšie spustenia trvajú pár sekúnd.
+Bota ukončíte zatvorením čierneho okna.
 
-Potom otvorte **http://127.0.0.1:8000**. Prvé spustenie nainštaluje knižnice (1–2 min).
+Ak Windows zobrazí „Windows ochránil váš počítač“, kliknite **Ďalšie informácie → Spustiť aj tak**.
 
-Claude AI (voliteľné): `ant auth login` alebo skopírujte `.env.example` na `.env` a doplňte `ANTHROPIC_API_KEY`.
+Tokeny pre RoboForex a kľúč pre Claude zadáte priamo v aplikácii v záložke **Nastavenia**
+(uložia sa len na vašom počítači do súboru `.env`).
+
+macOS / Linux: `./run.sh`
 
 ## Čo bot vie
 
@@ -48,12 +51,12 @@ Adaptér pri pripojení overí typ účtu a **reálny účet odmietne** (bot sa 
 ### A) R StocksTrader – REST API (odporúčané, funguje na Windows/Mac/Linux)
 1. Prihláste sa do webového terminálu R StocksTrader a otvorte si **demo účet**.
 2. Vpravo hore *Settings → API integration* → skopírujte **API token**.
-3. Do `.env` doplňte `RSTOCKSTRADER_TOKEN` (a voliteľne `RSTOCKSTRADER_ACCOUNT_ID`; prázdne = prvý demo účet).
-4. Reštartujte bota, v UI dajte **Otestovať pripojenie** a **Nájsť ticker zlata**; nájdený ticker zapíšte do `RSTOCKSTRADER_TICKER`.
+3. V aplikácii v záložke **Nastavenia** vložte token (voliteľne aj ID demo účtu; prázdne = prvý demo účet).
+4. V záložke *Demo trading* vyberte R StocksTrader, dajte **Otestovať pripojenie** a **Nájsť ticker zlata**; nájdený ticker zapíšte v Nastaveniach.
 
 ### B) MetaTrader 5 (iba Windows)
 1. Nainštalujte RoboForex MT5, prihláste sa na demo účet (server napr. `RoboForex-Demo`).
-2. Do `.env` doplňte `MT5_LOGIN`, `MT5_PASSWORD`, `MT5_SERVER`, prípadne `MT5_SYMBOL` (napr. `XAUUSD` alebo s príponou).
+2. V záložke **Nastavenia** vyplňte číslo účtu, heslo, server a prípadne symbol (napr. `XAUUSD` alebo s príponou).
 3. Terminál MT5 musí bežať a mať povolené *Algo Trading*.
 
 Poznámky: signály stratégií sa počítajú z dát Yahoo (`GC=F` futures), príkazy idú na nástroj brokera (spot XAUUSD) – ceny sa mierne líšia.

@@ -22,7 +22,7 @@ from .strategies import REGISTRY
 
 MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
 EFFORT = os.getenv("CLAUDE_EFFORT", "medium")
-NOT_CONFIGURED = "Claude nie je prihlásený. Spustite `ant auth login` alebo nastavte ANTHROPIC_API_KEY a reštartujte bota."
+NOT_CONFIGURED = "Claude nie je nastavený. Vložte API kľúč v záložke Nastavenia (alebo spustite `ant auth login`)."
 BETAS = ["server-side-fallback-2026-07-01"]
 
 SYSTEM = (

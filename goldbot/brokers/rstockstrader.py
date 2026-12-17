@@ -28,7 +28,7 @@ class RStocksTraderBroker(Broker):
     def __init__(self, token: str, account_id: str | None = None, ticker: str = "XAUUSD",
                  base_url: str = BASE_URL, client: httpx.Client | None = None):
         if not token:
-            raise BrokerError("Chýba RSTOCKSTRADER_TOKEN (webový terminál → Settings → API integration).")
+            raise BrokerError("Chýba API token R StocksTrader. Vložte ho v záložke Nastavenia (token nájdete v termináli R StocksTrader → Settings → API integration).")
         self.symbol = ticker
         self.account_id = account_id or None
         self._http = client or httpx.Client(base_url=base_url, timeout=20.0)

@@ -5,7 +5,7 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from . import backtest as bt
 from . import claude_ai
 from . import data as data_mod
+from . import settings as settings_mod
 from .claude_ai import _clean
 from .brokers import BROKERS, BrokerError, get_broker
 from .paper import PaperTrader
@@ -172,6 +173,29 @@ def paper_step():
         raise HTTPException(400, str(e)) from e
     except Exception as e:  # noqa: BLE001
         raise HTTPException(500, str(e)) from e
+
+
+# ---------------------------------------------------------------- nastavenia (.env)
+
+def _local_only(request: Request):
+    if request.client and request.client.host not in ("127.0.0.1", "::1", "localhost", "testclient"):
+        raise HTTPException(403, "Nastavenia sa dajú meniť iba z tohto počítača.")
+
+
+@app.get("/api/settings")
+def get_settings(request: Request):
+    _local_only(request)
+    return {"fields": settings_mod.public_view(), "path": str(settings_mod.ENV_PATH)}
+
+
+@app.post("/api/settings")
+def save_settings(values: dict, request: Request):
+    _local_only(request)
+    settings_mod.save({k: v for k, v in values.items() if isinstance(v, (str, int, float))})
+    claude_ai._client = None
+    claude_ai.MODEL = settings_mod.os.environ.get("CLAUDE_MODEL", claude_ai.MODEL)
+    trader._broker, trader.broker_state = None, {}
+    return {"fields": settings_mod.public_view(), "claude": claude_ai.status()}
 
 
 # ---------------------------------------------------------------- broker (RoboForex demo)

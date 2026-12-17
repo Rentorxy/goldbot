@@ -64,3 +64,5 @@ tr:hover td{background:#ffffff06}
 #toast div.err{border-left-color:var(--red)}
 @media(max-width:1000px){.two,.layout{grid-template-columns:1fr}.side{position:static}header{flex-wrap:wrap}}
 .broker-box{margin-top:8px;padding:10px;border:1px dashed #f5c45155;border-radius:10px;background:#f5c4510a}.broker-box .btns{margin-top:0}code{font-family:'JetBrains Mono';font-size:11px;background:#1c2230;padding:1px 5px;border-radius:5px}
+.settings{max-width:760px}.set-group{margin-top:18px}.set-group h4{margin-bottom:0}.set-row label{margin-top:8px}.ok-tag{color:var(--grn);font-size:11px;margin-left:6px}
+a{color:var(--gold)}

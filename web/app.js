@@ -62,8 +62,7 @@ async function init() {
   if (q.get('symbol')) $('#symbol').value = q.get('symbol');
   if (q.get('interval')) $('#interval').value = q.get('interval');
   renderParams();
-  const cs = state.meta.claude;
-  $('#clStatus').innerHTML = cs.configured ? `Model: <b>${cs.model}</b> · effort ${cs.effort}` : '⚠️ Claude nie je prihlásený. Spustite <code>ant auth login</code> alebo nastavte ANTHROPIC_API_KEY a reštartujte server.';
+  renderClaudeStatus();
   document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => showTab(b.dataset.tab));
   $('#symbol').onchange = $('#interval').onchange = () => { loadOverview(); };
   bind();
@@ -77,6 +76,35 @@ function showTab(t) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
   document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('active', s.id === t));
   if (t === 'paper') loadPaper();
+  if (t === 'settings') loadSettings();
+}
+
+// ---------------------------------------------------------------- settings
+async function loadSettings() {
+  try {
+    const r = await api('/api/settings');
+    $('#setPath').textContent = r.path;
+    const groups = {};
+    r.fields.forEach((f) => (groups[f.group] = groups[f.group] || []).push(f));
+    $('#setFields').innerHTML = Object.entries(groups).map(([g, fs]) => `<div class="set-group"><h4>${esc(g)}</h4>${fs.map((f) =>
+      `<div class="set-row"><label>${esc(f.label)}${f.set ? '<span class="ok-tag">✓ ' + esc(f.secret ? f.hint : 'nastavené') + '</span>' : ''}
+        <input name="${f.key}" ${f.secret ? 'type="password" autocomplete="off" placeholder="' + (f.set ? 'ponechať uložené' : 'vložte hodnotu') + '"' : `value="${esc(f.value)}"`}></label></div>`).join('')}</div>`).join('');
+  } catch (e) { toast(e.message, true); }
+}
+async function saveSettings(e) {
+  e.preventDefault();
+  const vals = {};
+  new FormData($('#setForm')).forEach((v, k) => (vals[k] = v));
+  const btn = $('#setForm button');
+  await busy(btn, async () => {
+    const r = await api('/api/settings', vals);
+    state.meta.claude = r.claude; renderClaudeStatus();
+    toast('Nastavenia uložené'); loadSettings();
+  });
+}
+function renderClaudeStatus() {
+  const cs = state.meta.claude;
+  $('#clStatus').innerHTML = cs.configured ? `Model: <b>${esc(cs.model)}</b> · effort ${esc(cs.effort)}` : '⚠️ Claude nie je nastavený. Vložte API kľúč v záložke <a href="#" onclick="showTab(\'settings\');return false">Nastavenia</a>.';
 }
 
 // ---------------------------------------------------------------- overview
@@ -270,6 +298,7 @@ function bind() {
   $('#ppStep').onclick = () => busy($('#ppStep'), async () => { await api('/api/paper/step', {}); loadPaper(); });
   $('#ppReset').onclick = () => busy($('#ppReset'), async () => { if (!confirm('Resetovať demo účet? Všetky demo obchody sa vymažú.')) return; state.ppSeries = null; mkChart('ppChart'); renderPaper(await api('/api/paper/reset', ppPayload())); });
   $('#ppBroker').onchange = brokerUi;
+  $('#setForm').onsubmit = saveSettings;
   $('#brTest').onclick = () => busy($('#brTest'), async () => {
     $('#brInfo').textContent = 'Pripájam sa…';
     try { $('#brInfo').innerHTML = brokerHtml(await api('/api/broker/test', { broker: $('#ppBroker').value })); }

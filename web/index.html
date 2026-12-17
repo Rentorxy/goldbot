@@ -17,6 +17,7 @@
     <button data-tab="backtest">Backtest</button>
     <button data-tab="paper">Demo trading</button>
     <button data-tab="claude">Claude AI</button>
+    <button data-tab="settings">Nastavenia</button>
   </nav>
   <div class="hdr-right">
     <select id="symbol"></select>
@@ -87,7 +88,7 @@
       <label>Kde obchodovať<select id="ppBroker"></select></label>
       <div id="brokerBox" class="broker-box" hidden>
         <div class="btns"><button id="brTest" class="ghost sm">Otestovať pripojenie</button><button id="brFind" class="ghost sm">Nájsť ticker zlata</button><button id="brClose" class="danger sm">Zavrieť pozície</button></div>
-        <div id="brInfo" class="small muted">Prihlasovacie údaje sa zadávajú do súboru <code>.env</code> (pozri README). Bot sa pripojí iba k DEMO účtu, reálny účet odmietne.</div>
+        <div id="brInfo" class="small muted">Token / prihlasovacie údaje zadajte v záložke <a href="#" onclick="showTab('settings');return false">Nastavenia</a>. Bot sa pripojí iba k DEMO účtu, reálny účet odmietne.</div>
       </div>
       <label>Stratégia<select id="ppStrategy"></select></label>
       <div class="row2">
@@ -142,6 +143,15 @@
         <form id="chatForm"><textarea id="chatInput" rows="2" placeholder="Napíš otázku… (Enter = odoslať)"></textarea><button class="primary">Odoslať</button></form>
       </div>
     </div>
+  </div>
+</section>
+<!-- ============ NASTAVENIA ============ -->
+<section id="settings" class="tab">
+  <div class="card settings">
+    <div class="card-h"><h3>Nastavenia</h3><span class="muted small" id="setPath"></span></div>
+    <p class="muted small">Údaje sa ukladajú iba na tomto počítači (súbor <code>.env</code> v priečinku bota). Tokeny a heslá sa po uložení už nezobrazujú – políčko nechajte prázdne, ak ich nechcete meniť, alebo napíšte <code>-</code> na vymazanie. Bot sa pripojí iba k DEMO účtom.</p>
+    <form id="setForm"><div id="setFields"></div>
+      <div class="btns"><button class="primary">Uložiť nastavenia</button></div></form>
   </div>
 </section>
 </main>
